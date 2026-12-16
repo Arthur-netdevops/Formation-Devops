@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GMC – L'avance sur recours (film réaliste)</title>
+<style>
+  @font-face { font-family: 'Montserrat'; src: url('montserrat.woff2') format('woff2'); font-weight: 100 900; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="data.js"></script>
+<script>
+/* Moteur de rendu déterministe : renderAt(t) dessine l'image du film à l'instant t (secondes). */
+const P = new URLSearchParams(location.search);
+const FMT = P.get('fmt') || '916';
+const W = 1080, H = FMT === '916' ? 1920 : 1080, V = FMT === '916';
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const { TOTAL, CRASH, SHOTS, CALLOUTS, SUBS, END } = window.D;
+window.TOTAL = TOTAL;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eio = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const eo = k => 1 - Math.pow(1 - k, 3);
+const eb = k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const pr = (t, a, d) => clamp((t - a) / d);
+const F = (w, s) => `${w} ${s}px Montserrat`;
+
+/* ---------------------------------------------------------------- images */
+const IMG = {};
+const names = [...new Set(SHOTS.map(s => s.img)), 'logo'];
+const load = n => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[n] = i; res(); }; i.onerror = rej; i.src = n === 'logo' ? 'logo.png' : `img/${n}.jpg`; });
+
+/* grain : quelques textures de bruit précalculées (tirage déterministe) */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GR = [];
+for (let k = 0; k < 6; k++) {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 640;
+  const x = c.getContext('2d'), d = x.createImageData(360, 640);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (rnd() - .5) * 180; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); GR.push(c);
+}
+
+/* ---------------------------------------------------------------- plan (image + mouvement de caméra) */
+function drawShot(s, t, alpha) {
+  const im = IMG[s.img]; if (!im) return;
+  const k = eio(clamp((t - s.a) / Math.max(.01, s.b - s.a)));
+  const base = Math.max(W / im.width, H / im.height);
+  const sc = base * lerp(s.zoom[0], s.zoom[1], k);
+  const dw = im.width * sc, dh = im.height * sc;
+  let cx = W / 2 - dw / 2 + s.pan[0] * W * k;
+  // point d'intérêt vertical : utile surtout en carré (les visages sont dans le tiers haut)
+  let cy = V ? H / 2 - dh / 2 : H * 0.45 - s.fy * dh;
+  cy += s.pan[1] * H * k;
+  cx = clamp(cx, W - dw, 0); cy = clamp(cy, H - dh, 0);
+  let sx = 0, sy = 0;
+  if (s.shake) { const e = Math.exp(-(t - s.a) * 4); sx = Math.sin(t * 61) * 26 * e; sy = Math.cos(t * 47) * 18 * e; }
+  g.globalAlpha = alpha;
+  g.drawImage(im, cx + sx, cy + sy, dw, dh);
+  g.globalAlpha = 1;
+}
+
+/* ---------------------------------------------------------------- étalonnage, vignette, grain, lumière */
+function grade(t) {
+  g.globalCompositeOperation = 'soft-light';
+  const lg = g.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, 'rgba(255,170,80,0.35)'); lg.addColorStop(1, 'rgba(20,40,80,0.35)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'screen';
+  const lx = W * (0.85 + 0.12 * Math.sin(t * 0.35)), ly = H * (0.12 + 0.05 * Math.cos(t * 0.27));
+  const rg = g.createRadialGradient(lx, ly, 0, lx, ly, W * 0.9);
+  rg.addColorStop(0, 'rgba(255,150,60,0.22)'); rg.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  const vg = g.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.10;
+  g.drawImage(GR[Math.floor(t * 24) % GR.length], 0, 0, W, H);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+
+/* ---------------------------------------------------------------- éléments graphiques */
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function shadowOn(b = 18) { g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = b; g.shadowOffsetY = 4; }
+function shadowOff() { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; }
+function logo(x, y, r) {
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath();
+  shadowOn(20); g.fillStyle = '#fff'; g.fill(); shadowOff(); g.clip();
+  g.drawImage(IMG.logo, x - r, y - r, 2 * r, 2 * r); g.restore();
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.lineWidth = r * 0.06; g.strokeStyle = '#fff'; g.stroke();
+}
+
+function brand(t, o) {      // signature discrète en haut à gauche
+  if (o <= 0) return;
+  g.globalAlpha = o;
+  const r = V ? 52 : 44, x = V ? 84 : 70, y = V ? 120 : 70;
+  logo(x, y, r);
+  shadowOn(10); g.fillStyle = '#fff'; g.font = F(800, V ? 30 : 26); g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('GMC ASSURANCES', x + r + 18, y - 14);
+  g.font = F(600, V ? 22 : 19); g.fillStyle = '#FFD84D'; g.fillText('Bureau de Kondengui', x + r + 18, y + 18);
+  shadowOff(); g.globalAlpha = 1;
+}
+
+function title(t) {
+  const o = pr(t, 0.25, 0.5) * (1 - pr(t, 1.75, 0.35));
+  if (o <= 0) return;
+  g.globalAlpha = o; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const y = H * (V ? 0.42 : 0.45), sp = lerp(1.06, 1, eo(pr(t, 0.25, 1.5)));
+  g.save(); g.translate(W / 2, y); g.scale(sp, sp);
+  shadowOn(30); g.fillStyle = '#fff'; g.font = F(900, V ? 92 : 78);
+  g.fillText("L'AVANCE", 0, -52); g.fillStyle = '#FFD84D'; g.fillText('SUR RECOURS', 0, 48);
+  g.font = F(600, V ? 30 : 26); g.fillStyle = '#fff'; g.fillText('Ce que tout automobiliste doit savoir', 0, 128);
+  shadowOff(); g.restore(); g.globalAlpha = 1;
+}
+
+/* Sous-titres modernes : nom de l'intervenant + karaoké (mot prononcé en jaune) */
+const WHO_COL = { 'M. NDONGO': '#2F7BE0', 'LE CHAUFFEUR': '#1E9E58', 'CONSEILLÈRE GMC': '#D7262B' };
+function pages(words, size) {
+  g.font = F(800, size);
+  const maxW = W - (V ? 140 : 160), out = []; let lines = [[]], cur = 0;
+  for (const w of words) {
+    const ww = g.measureText(w.t + ' ').width;
+    if (cur + ww > maxW && lines[lines.length - 1].length) {
+      if (lines.length === 2) { out.push(lines); lines = [[]]; } else lines.push([]);
+      cur = 0;
+    }
+    lines[lines.length - 1].push(w); cur += ww;
+  }
+  out.push(lines); return out;
+}
+function subtitles(t) {
+  if (t >= END.a - 0.1) return;
+  const s = SUBS.find(s => t >= s.a - 0.05 && t <= s.words[s.words.length - 1].e + 0.45);
+  if (!s) return;
+  const size = V ? 58 : 46, lh = size * 1.25;
+  const pg = pages(s.words, size);
+  let p = pg.findIndex(l => l.flat().some(w => t < w.e + 0.05)); if (p < 0) p = pg.length - 1;
+  const lines = pg[p];
+  const o = pr(t, s.a - 0.05, 0.15);
+  const yBase = V ? 1390 : 870;
+  g.globalAlpha = o;
+  // étiquette de l'intervenant
+  g.font = F(800, V ? 26 : 22); const tw = g.measureText(s.who).width + 36;
+  const ty = yBase - lh * lines.length / 2 - (V ? 62 : 50);
+  shadowOn(10); rr(W / 2 - tw / 2, ty, tw, V ? 44 : 38, 22); g.fillStyle = WHO_COL[s.who]; g.fill(); shadowOff();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.who, W / 2, ty + (V ? 23 : 20));
+  // texte
+  g.font = F(800, size); g.textAlign = 'left';
+  lines.forEach((ln, i) => {
+    const full = ln.map(w => w.t).join(' '); const lw = g.measureText(full).width;
+    let x = W / 2 - lw / 2; const y = yBase - lh * (lines.length - 1) / 2 + i * lh;
+    for (const w of ln) {
+      const on = t >= w.s - 0.03 && t <= w.e + 0.1, said = t >= w.s;
+      g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineJoin = 'round'; g.strokeText(w.t, x, y);
+      g.fillStyle = on ? '#FFD84D' : said ? '#fff' : 'rgba(255,255,255,0.75)'; g.fillText(w.t, x, y);
+      x += g.measureText(w.t + ' ').width;
+    }
+  });
+  g.globalAlpha = 1;
+}
+
+function callouts(t) {
+  for (const c of CALLOUTS) {
+    if (t < c.a || t > c.b + 0.3) continue;
+    const k = eb(pr(t, c.a, 0.45)), o = pr(t, c.a, 0.2) * (1 - pr(t, c.b, 0.3));
+    const size = V ? 44 : 36; g.font = F(900, size);
+    const tw = g.measureText(c.txt).width + 70, th = size * 1.9;
+    const y = V ? 300 : 150, x = lerp(-tw, W / 2 - tw / 2, k);
+    g.globalAlpha = o; shadowOn(24);
+    rr(x, y, tw, th, 18); g.fillStyle = '#FFD84D'; g.fill(); shadowOff();
+    g.fillStyle = '#D7262B'; g.fillRect(x, y, 14, th);
+    g.fillStyle = '#0A1F44'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.txt, x + tw / 2 + 7, y + th / 2 + 2);
+    g.globalAlpha = 1;
+  }
+}
+
+/* ---------------------------------------------------------------- icônes réseaux (tracés vectoriels) */
+const pWA = new Path2D('M-13,-14 q-4,6 2,16 q8,12 20,16 q8,2 12,-4 l-8,-6 q-3,-1 -5,2 q-8,-3 -13,-12 q3,-3 2,-6 l-5,-8 q-3,-1 -5,2z');
+const pPin = new Path2D('M0,48 C-34,6 -38,-8 -38,-18 A38,38 0 1 1 38,-18 C38,-8 34,6 0,48Z');
+function icon(kind, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (kind === 'fb') { rr(-50, -50, 100, 100, 24); g.fillStyle = '#1877F2'; g.fill(); g.fillStyle = '#fff'; g.font = F(900, 96); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('f', 6, 38); }
+  if (kind === 'wa') { g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fillStyle = '#25D366'; g.fill(); g.beginPath(); g.arc(0, 0, 34, 0, 7); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.moveTo(-30, 30); g.lineTo(-22, 8); g.lineTo(-8, 22); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.fill(pWA); }
+  if (kind === 'tt') {
+    rr(-50, -50, 100, 100, 24); g.fillStyle = '#111'; g.fill();
+    ['#25F4EE', '#FE2C55', '#fff'].forEach((c, i) => { const o = [-3, 3, 0][i]; g.strokeStyle = c; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(6 + o, -30 + o); g.lineTo(6 + o, 10 + o); g.arc(-8 + o, 10 + o, 14, 0, Math.PI * 1.5, false); g.stroke();
+      g.beginPath(); g.moveTo(6 + o, -30 + o); g.quadraticCurveTo(10 + o, -16 + o, 26 + o, -14 + o); g.stroke(); });
+  }
+  if (kind === 'pin') { g.fillStyle = '#D7262B'; g.fill(pPin); g.beginPath(); g.arc(0, -18, 14, 0, 7); g.fillStyle = '#fff'; g.fill(); }
+  g.restore();
+}
+
+/* ---------------------------------------------------------------- carte de fin (sur l'image de la conseillère floutée) */
+function endCard(t) {
+  const lt = t - END.a; if (lt < 0) return;
+  const rows = [
+    { k: 'fb', l1: 'Facebook', l2: 'GMC Assurance S.A Agent général', l3: 'SOJEBO ASSUR SARL. Bureau de Kondengui', at: END.fb, until: END.wa },
+    { k: 'wa', l1: 'WhatsApp', l2: '695 40 82 24', at: END.wa, until: END.tt },
+    { k: 'tt', l1: 'TikTok', l2: '@manicperl', at: END.tt, until: END.slogan },
+    { k: 'pin', l1: 'Bureau de Souscription', l2: 'Kondengui – Yaoundé', at: END.a + 0.6, until: -1 },
+  ];
+  const LX = V ? W / 2 : 232, LY = V ? 330 : 330, LR = V ? 150 : 115;
+  const lp = eb(pr(lt, 0.1, 0.6));
+  g.save(); g.translate(LX, LY); g.scale(lp, lp); logo(0, 0, LR); g.restore();
+  g.globalAlpha = pr(lt, 0.4, 0.4); g.textAlign = 'center'; g.textBaseline = 'middle';
+  shadowOn(14); g.fillStyle = '#fff'; g.font = F(900, V ? 52 : 29); g.fillText('GMC ASSURANCES S.A.', LX, LY + LR + (V ? 58 : 44));
+  g.font = F(800, V ? 28 : 16); const sub = 'Agent Général SOJEBO ASSUR SARL', sw = g.measureText(sub).width + 40;
+  rr(LX - sw / 2, LY + LR + (V ? 92 : 70), sw, V ? 50 : 40, 25); g.fillStyle = '#D7262B'; g.fill(); shadowOff();
+  g.fillStyle = '#fff'; g.fillText(sub, LX, LY + LR + (V ? 118 : 91)); g.globalAlpha = 1;
+  // lignes réseaux
+  const RX = V ? 60 : 460, RW = V ? 960 : 590, RH = V ? 172 : 140, RY = V ? 740 : 190, GAP = V ? 30 : 22;
+  rows.forEach((r, i) => {
+    const appear = Math.min(r.at, END.a + 0.5 + i * 0.25) - END.a;
+    const k = eo(pr(lt, appear, 0.5)); if (k <= 0) return;
+    const active = t >= r.at && (r.until < 0 ? false : t < r.until);
+    const y = RY + i * (RH + GAP), x = lerp(RX + 120, RX, k);
+    g.globalAlpha = k; shadowOn(active ? 30 : 16);
+    rr(x, y, RW, RH, 26); g.fillStyle = active ? '#FFFFFF' : 'rgba(255,255,255,0.88)'; g.fill(); shadowOff();
+    if (active) { rr(x - 4, y - 4, RW + 8, RH + 8, 30); g.lineWidth = 8; g.strokeStyle = '#FFD84D'; g.stroke(); }
+    const isz = V ? 1.0 : 0.82, ix = x + (V ? 80 : 68), iy = y + RH / 2;
+    icon(r.k, ix, iy, isz);
+    if (r.k !== 'pin') logoBadge(ix + 34 * isz, iy + 34 * isz, V ? 22 : 19);
+    g.textAlign = 'left'; g.textBaseline = 'middle'; const tx = x + (V ? 175 : 140);
+    if (r.l3) {
+      g.fillStyle = '#5A6577'; g.font = F(700, V ? 26 : 20); g.fillText(r.l1, tx, y + RH * 0.24);
+      g.fillStyle = '#0A1F44'; g.font = F(800, V ? 33 : 23); g.fillText(r.l2, tx, y + RH * 0.52);
+      g.font = F(700, V ? 27 : 18.5); g.fillText(r.l3, tx, y + RH * 0.78);
+    } else {
+      g.fillStyle = '#5A6577'; g.font = F(700, V ? 26 : 21); g.fillText(r.l1, tx, y + RH * 0.3);
+      g.fillStyle = '#0A1F44'; g.font = F(900, V ? (r.k === 'pin' ? 40 : 56) : (r.k === 'pin' ? 28 : 40)); g.fillText(r.l2, tx, y + RH * 0.64);
+    }
+    g.globalAlpha = 1;
+  });
+  // slogan
+  const sk = eb(pr(t, END.slogan, 0.5)); if (sk > 0) {
+    const sy = V ? 1680 : 975, sz = V ? 54 : 40;
+    g.save(); g.translate(W / 2, sy); g.scale(sk, sk); g.font = F(900, sz);
+    const a = 'Pour nous, ', b = "l'essentiel, c'est vous !";
+    const aw = g.measureText(a).width, bw = g.measureText(b).width, tw = aw + bw + 70;
+    shadowOn(30); rr(-tw / 2, -sz, tw, sz * 2, sz); g.fillStyle = '#fff'; g.fill(); shadowOff();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#0A1F44'; g.fillText(a, -tw / 2 + 35, 3);
+    g.fillStyle = '#D7262B'; g.fillText(b, -tw / 2 + 35 + aw, 3); g.restore();
+  }
+}
+function logoBadge(x, y, r) { logo(x, y, r); }
+
+/* ---------------------------------------------------------------- image du film */
+function renderAt(t) {
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const i = SHOTS.findIndex(s => t >= s.a && t < s.b);
+  const cur = SHOTS[i < 0 ? SHOTS.length - 1 : i];
+  const fd = cur.fade || 0;
+  if (fd && i > 0 && t < cur.a + fd) { drawShot(SHOTS[i - 1], t, 1); drawShot(cur, t, eio(pr(t, cur.a, fd))); }
+  else drawShot(cur, t, 1);
+  // fin : assombrir l'arrière-plan
+  if (t >= END.a) { g.fillStyle = `rgba(6,18,45,${0.55 * pr(t, END.a, 0.6)})`; g.fillRect(0, 0, W, H); }
+  grade(t);
+  // éclair blanc au choc
+  const fl = t >= CRASH ? Math.exp(-(t - CRASH) * 9) : 0;
+  if (fl > 0.01) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, W, H); }
+  // dégradés de lisibilité haut/bas
+  const tg = g.createLinearGradient(0, 0, 0, H * 0.18); tg.addColorStop(0, 'rgba(0,0,0,0.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = tg; g.fillRect(0, 0, W, H * 0.18);
+  const bg = g.createLinearGradient(0, H * 0.55, 0, H); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  g.fillStyle = bg; g.fillRect(0, H * 0.55, W, H * 0.45);
+  title(t);
+  brand(t, pr(t, 2.2, 0.4) * (1 - pr(t, END.a - 0.3, 0.3)));
+  callouts(t);
+  subtitles(t);
+  endCard(t);
+  // ouverture et fermeture au noir
+  const fo = Math.max(1 - pr(t, 0, 0.5), pr(t, TOTAL - 0.7, 0.7));
+  if (fo > 0) { g.fillStyle = `rgba(0,0,0,${fo})`; g.fillRect(0, 0, W, H); }
+}
+window.renderAt = renderAt;
+
+Promise.all(names.map(load))
+  .then(() => document.fonts.load('800 50px Montserrat')).then(() => document.fonts.load('900 50px Montserrat'))
+  .then(() => { renderAt(Number(P.get('t') || 0)); window.READY = true; });
+</script>
+</body>
+</html>
