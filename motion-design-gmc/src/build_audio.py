@@ -153,11 +153,11 @@ events = {
     2: [(1.3, whoosh), (2.1, boom), (3.1, ding), (7.2, pop)],
     3: [(1.5, pop), (3.1, whoosh), (6.8, pop)],
     4: [(0.8, pop), (3.5, ding)] + [(0.9 + k * 0.09, tick) for k in range(29)],
-    5: [(0.4, stamp), (4.3, cash), (7.8, ding)],
-    6: [(0.0, pop), (4.8, pop), (6.3, pop), (9.1, cash), (10.7, cash)],
-    7: [(0.0, whoosh), (3.2, stamp)],
-    8: [(0.3, pop), (2.0, pop), (3.4, pop), (5.5, pop)],
-    9: [(0.0, whoosh), (0.35, pop), (0.6, pop), (0.85, pop), (1.1, pop), (14.6, ding)],
+    5: [(0.4, stamp), (7.6, cash), (10.7, ding)],
+    6: [(0.0, pop), (5.5, pop), (7.3, pop), (10.4, cash), (12.1, cash)],
+    7: [(0.0, whoosh), (3.4, stamp)],
+    8: [(0.3, pop), (2.0, pop), (3.6, pop), (5.9, pop)],
+    9: [(0.0, whoosh), (0.35, pop), (0.6, pop), (0.85, pop), (1.1, pop), (19.9, ding)],
 }
 for sid, lst in events.items():
     for off, fn in lst:

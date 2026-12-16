@@ -272,7 +272,7 @@ S[3] = (t) => {
   const hl = pr(t, 1.5, 0.4) * (1 - pr(t, 3.0, 0.4));
   s += G(building({ w: 300, h: 470, color: C.blue2, roof: '#3FA34D', label: 'ASSUR\u2019BAOBAB', emblem: baobab(), sub: 'son assureur' }), { x: 220, y: 860, s: a.s * (1 + 0.05 * hl), o: a.o });
   s += G(building({ w: 300, h: 420, color: '#7A869A', roof: '#F08A00', label: 'ASSUR\u2019MANGUIER', emblem: mango() }), { x: 780, y: 860, s: b.s, o: b.o });
-  const sub = pop(t, 5.0);
+  const sub = pop(t, 5.9);
   s += G(pill('assureur du taxi (en tort)', { size: 28, bg: '#3D4A61', pad: 20 }), { x: 780, y: 910, s: sub.s, o: sub.o });
   // trajectoire
   const dk = pr(t, 3.0, 0.6);
@@ -310,7 +310,7 @@ S[4] = (t) => {
 S[5] = (t) => {
   let s = bgCity(t, { ground: '#CDEBC0' });
   // 1) le document tamponné
-  const out = pr(t, 3.4, 0.5);
+  const out = pr(t, 4.6, 0.5);
   const dc = pop(t, -0.1, 0.5);
   if (out < 1) {
     const st = pr(t, 0.4, 0.25);
@@ -323,21 +323,21 @@ S[5] = (t) => {
   // 2) GMC paie
   const g = pop(t, 2.2, 0.6);
   s += G(building({ w: 250, h: 400, color: C.blue2, roof: '#3FA34D', label: 'BAOBAB', emblem: baobab() }), { x: 160, y: 880, s: g.s * 0.95, o: g.o });
-  const m = pop(t, 3.7, 0.5);
-  const paid = t > 5.6;
+  const m = pop(t, 4.8, 0.5);
+  const paid = t > 8.8;
   s += G(man({ t, mood: paid ? 'happy' : 'worried', hold: paid ? 'money' : null, armR: paid ? 20 : 0 }), { x: 480, y: 930, s: 0.85 * m.s, o: m.o });
   for (let i = 0; i < 5; i++) {
-    const k = eio(pr(t, 4.3 + i * 0.22, 0.9));
+    const k = eio(pr(t, 7.6 + i * 0.22, 0.9));
     if (k > 0 && k < 1) s += G(bill(), { x: lerp(200, 560, k), y: 640 - Math.sin(k * Math.PI) * 260 + i * 6, r: lerp(-30, 20, k) + i * 8, s: 0.9 });
   }
-  const pp = pop(t, 4.4);
+  const pp = pop(t, 5.3);
   s += G(pill('SON ASSUREUR PAIE VITE', { size: 40, bg: C.green, pad: 30 }), { x: 500, y: 140, s: pp.s, o: pp.o });
   // 3) voiture réparée
-  const cr = pop(t, 6.4, 0.6), rep = pr(t, 7.8, 0.4);
+  const cr = pop(t, 9.6, 0.6), rep = pr(t, 10.7, 0.4);
   s += G(suv({ dent: 1, repaired: rep }), { x: 800, y: 900, s: 0.62 * cr.s, o: cr.o });
   if (rep > 0) {
     for (let i = 0; i < 5; i++) { const a = i * 72 + t * 60; s += G(burst(4, 26, 8, C.yellow, '#E2A400'), { x: 800 + Math.cos(a / 57) * 150, y: 800 + Math.sin(a / 57) * 70, s: rep * (0.6 + 0.4 * Math.sin(t * 8 + i)), o: rep }); }
-    const rp = pop(t, 7.8);
+    const rp = pop(t, 10.7);
     s += G(pill('RÉPARÉE', { size: 34, bg: C.blue, pad: 22, icon: `<circle r="46" fill="#fff"/>` + G(checkI(C.blue, 20), { s: 0.7 }) }), { x: 800, y: 690, s: rp.s, o: rp.o });
   }
   return s;
@@ -348,26 +348,26 @@ S[6] = (t) => {
   s += G(G(warnIcon(), { x: -250, s: 0.9 }) + T('ATTENTION', 50, 26, { size: 76, w: 900, fill: C.orange }), { x: 500, y: 110, s: a.s, o: a.o });
   const b = pop(t, 1.6);
   s += G(T('Une AVANCE = un montant', 0, 0, { size: 42, w: 700, fill: C.dark }) + T('PLAFONNÉ', 0, 56, { size: 56, w: 900, fill: C.red }), { x: 500, y: 230, s: b.s, o: b.o });
-  const e = pop(t, 4.0);
+  const e = pop(t, 4.4);
   s += G(pill('EXEMPLE', { size: 30, bg: C.yellow, fg: C.dark, pad: 20 }), { x: 140, y: 388, s: e.s, o: e.o });
-  const dmg = pop(t, 6.3);
+  const dmg = pop(t, 7.3);
   s += G(T('Dégâts : 10 000 000 FCFA', 0, 0, { size: 46, w: 900, fill: C.dark }), { x: 560, y: 400, s: dmg.s, o: dmg.o });
   // barre
   const bx = 90, bw = 820, by = 540, bh = 110;
-  const barIn = pr(t, 4.0, 0.4);
+  const barIn = pr(t, 4.4, 0.4);
   s += G(`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="26" fill="#E3E8F0"/>
     ${[...Array(9)].map((_, i) => `<line x1="${bx + bw * (i + 1) / 10}" y1="${by + 14}" x2="${bx + bw * (i + 1) / 10}" y2="${by + bh - 14}" stroke="#C7D0DE" stroke-width="3"/>`).join('')}`, { o: barIn });
-  const f1 = eo(pr(t, 9.1, 0.8)) * 0.3, f2 = eio(pr(t, 10.7, 1.6)) * 0.7;
+  const f1 = eo(pr(t, 10.4, 0.8)) * 0.3, f2 = eio(pr(t, 12.1, 1.6)) * 0.7;
   if (f1 > 0) s += `<rect x="${bx}" y="${by}" width="${bw * f1}" height="${bh}" rx="26" fill="url(#gGreen)"/>`;
   if (f2 > 0) s += `<rect x="${bx + bw * 0.3}" y="${by}" width="${bw * f2}" height="${bh}" rx="10" fill="url(#gOrange)"/>`;
   if (f1 > 0.29) s += T('3 M', bx + bw * 0.15, by + 72, { size: 50, w: 900 });
   if (f2 > 0.4) s += T('7 M', bx + bw * 0.65, by + 72, { size: 50, w: 900 });
-  const pl = pop(t, 4.8);
+  const pl = pop(t, 5.5);
   s += G(`<line x1="0" y1="-30" x2="0" y2="${bh + 30}" stroke="${C.red}" stroke-width="8" stroke-dasharray="14 10"/>` + G(pill('Plafond 3 M', { size: 30, bg: C.red, pad: 18 }), { y: -56 }),
     { x: bx + bw * 0.3, y: by, s: 1, o: pl.o });
-  const l1 = pop(t, 9.1);
+  const l1 = pop(t, 10.4);
   s += G(`<circle r="40" fill="${C.green}"/>` + G(checkI('#fff', 20), { s: 0.6 }) + T('Tout de suite', 60, -6, { size: 40, w: 900, fill: C.green, anchor: 'start' }) + T('versé par son assureur', 60, 38, { size: 32, w: 700, fill: C.dark, anchor: 'start' }), { x: 130, y: 750, s: l1.s, o: l1.o });
-  const l2 = pop(t, 10.7);
+  const l2 = pop(t, 12.1);
   s += G(`<circle r="40" fill="${C.orange}"/>` + `<path d="M0,-22 L0,0 L16,12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>` + T('Plus tard', 60, -6, { size: 40, w: 900, fill: C.orange, anchor: 'start' }) + T('après paiement de l’assureur adverse', 60, 38, { size: 32, w: 700, fill: C.dark, anchor: 'start' }), { x: 130, y: 880, s: l2.s, o: l2.o });
   return s;
 };
@@ -385,8 +385,8 @@ S[7] = (t) => {
     ${G(`<line x1="0" y1="0" x2="-90" y2="160" stroke="#B07D00" stroke-width="4"/><line x1="0" y1="0" x2="90" y2="160" stroke="#B07D00" stroke-width="4"/>` + G(pan(G(baobab(), { y: -50, s: 0.92 })), { y: 160 }), { x: -armX, y: -200 + ly })}
     ${G(`<line x1="0" y1="0" x2="-90" y2="160" stroke="#B07D00" stroke-width="4"/><line x1="0" y1="0" x2="90" y2="160" stroke="#B07D00" stroke-width="4"/>` + G(pan(G(mango(), { y: -50, s: 0.92 })), { y: 160 }), { x: armX, y: -200 + ry })}`,
     { x: 500, y: 560, s: sc.s * 0.95, o: sc.o });
-  const b = pop(t, 3.2, 0.4);
-  s += G(`<rect x="-300" y="-70" width="600" height="140" rx="20" fill="none" stroke="${C.red}" stroke-width="12"/>` + T('ARBITRAGE', 0, 26, { size: 84, w: 900, fill: C.red }), { x: 500, y: 880, s: lerp(1.8, 1, eo(pr(t, 3.2, 0.3))), o: b.o, r: -4 });
+  const b = pop(t, 3.4, 0.4);
+  s += G(`<rect x="-300" y="-70" width="600" height="140" rx="20" fill="none" stroke="${C.red}" stroke-width="12"/>` + T('ARBITRAGE', 0, 26, { size: 84, w: 900, fill: C.red }), { x: 500, y: 880, s: lerp(1.8, 1, eo(pr(t, 3.4, 0.3))), o: b.o, r: -4 });
   return s;
 };
 S[8] = (t) => {
@@ -394,7 +394,7 @@ S[8] = (t) => {
   const sh = pop(t, 0.2, 0.6);
   let rays = ''; for (let i = 0; i < 16; i++) rays += `<rect x="-14" y="-330" width="28" height="160" rx="14" fill="#CFE2FF" transform="rotate(${i * 22.5 + t * 12})"/>`;
   s += G(rays + `<circle r="200" fill="#fff"/>` + G(`<path d="${shieldD}" fill="url(#gShield)"/>` + G(checkI('#fff', 26), { s: 1.1 }), { s: 1.55 }), { x: 500, y: 330, s: sh.s * 0.9, o: sh.o });
-  const items = [[2.0, 'Garantie facultative'], [3.4, 'Demandez-la à la souscription'], [5.4, 'Sachez comment elle fonctionne']];
+  const items = [[2.0, 'Garantie facultative'], [3.6, 'Demandez-la à la souscription'], [5.9, 'Sachez comment elle fonctionne']];
   items.forEach(([at, txt], i) => {
     const p = pop(t, at, 0.5);
     s += G(`<g filter="url(#shadow)"><rect x="-430" y="-52" width="860" height="104" rx="52" fill="#fff"/></g>` + G(checkCircle(36), { x: -370 }) + T(txt, -315, 15, { size: 40, w: 800, fill: C.dark, anchor: 'start' }), { x: 500, y: 640 + i * 124, s: p.s, o: p.o });
@@ -411,7 +411,7 @@ function talkAmount(lt) {
 function endCard(lt) {
   const g = `<rect width="${W}" height="${H}" fill="url(#gEnd)"/>`;
   let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M0,0 L-40,-1400 L40,-1400Z" fill="#fff" opacity="0.04" transform="rotate(${i * 15 + lt * 5})"/>`;
-  const active = lt < 6.6 ? 0 : lt < 11.7 ? 1 : lt < 14.5 ? 2 : -1;
+  const active = lt < 9.2 ? 0 : lt < 16.5 ? 1 : lt < 19.8 ? 2 : -1;
   const rows = [
     { icon: fbIcon(), l1: 'Facebook', l2: 'GMC Assurance S.A Agent général', l3: 'SOJEBO ASSUR SARL. Bureau de Kondengui', avatar: true },
     { icon: waIcon(), l1: 'WhatsApp', l2: '695 40 82 24', big: true, avatar: true },
@@ -433,7 +433,7 @@ function endCard(lt) {
   };
   let s = g + G(rays, { x: W / 2, y: FMT === '916' ? 420 : 300 });
   const lp = pop(lt, -0.1, 0.6);
-  const sp = pop(lt, 14.5, 0.5);
+  const sp = pop(lt, 19.8, 0.5);
   const talk = talkAmount(lt);
   if (FMT === '916') {
     s += G(`<circle r="196" fill="#fff" opacity="0.15"/>` + logo(180), { x: W / 2, y: 260, s: lp.s, o: lp.o, r: (1 - eo(pr(lt, -0.1, 0.8))) * -20 });

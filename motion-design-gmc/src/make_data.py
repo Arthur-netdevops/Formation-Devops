@@ -7,15 +7,6 @@ import sys
 
 tl = json.load(open(sys.argv[1]))
 words = json.load(open(sys.argv[2]))
-# La scène 4 a été générée seule : on reporte son minutage ici.
-words["4"] = [
-    {"text": "Selon", "start": 0.0, "end": 0.36}, {"text": "le", "start": 0.418, "end": 0.488},
-    {"text": "code", "start": 0.557, "end": 0.801}, {"text": "CIMA,", "start": 0.824, "end": 1.289},
-    {"text": "l'assureur", "start": 1.37, "end": 1.858}, {"text": "adverse", "start": 1.927, "end": 2.334},
-    {"text": "a", "start": 2.38, "end": 2.45}, {"text": "trente", "start": 2.519, "end": 2.786},
-    {"text": "jours", "start": 2.844, "end": 3.135}, {"text": "pour", "start": 3.17, "end": 3.39},
-    {"text": "répondre.", "start": 3.448, "end": 4.272},
-]
 out = {}
 for sid, lst in words.items():
     toks = []

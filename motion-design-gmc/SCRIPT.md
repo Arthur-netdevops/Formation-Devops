@@ -1,8 +1,8 @@
 # Film motion design – « L'avance sur recours » – GMC ASSURANCES S.A.
 
 Agent Général SOJEBO ASSUR SARL – Bureau de Souscription Kondengui, Yaoundé
-Durée cible : 1 min 30 – Formats : 9:16 (TikTok / Reels / Statut WhatsApp) et 1:1 (Facebook)
-Voix off : voix féminine, accent camerounais (voix créée sur mesure avec ElevenLabs)
+Durée : 1 min 43 (débit naturel de la voix) – Formats : 9:16 (TikTok / Reels / Statut WhatsApp) et 1:1 (Facebook)
+Voix off : « Sandra Madie – Calm Warm Narrator » (bibliothèque ElevenLabs, voix humaine enregistrée, accent d'Afrique francophone), modèle eleven_multilingual_v2
 
 Les assureurs de l'histoire portent des **noms fictifs** (Assur'Baobab, Assur'Manguier) ; GMC n'apparaît que dans l'en-tête et l'écran de fin.
 
