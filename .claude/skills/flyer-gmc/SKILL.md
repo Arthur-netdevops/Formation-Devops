@@ -82,6 +82,7 @@ Copie le modèle le plus proche vers un fichier de travail (`milieu.html`), puis
 | `E1-portrait.html` | Vœux, messages de marque : photo verticale à droite, texte à gauche |
 | `E2-photo-haut.html` | Offre, produit, campagne : grande photo en haut, texte centré + bouton |
 | `E3-typographique.html` | Info pratique (horaires, fermeture, documents) ou absence de photo |
+| `E4-affiche-marque.html` | Publicité de marque haut de gamme : titre géant + motif route, sans photo |
 
 Les composants sont dans `assets/modeles-epure/style-epure.css` (garde la ligne `<link>` du modèle) :
 `.ep-surtitre`, `.ep-titre` (+ `<em>` en rouge), `.ep-trait`, `.ep-texte`, `.ep-signature`, `.ep-bouton`,
