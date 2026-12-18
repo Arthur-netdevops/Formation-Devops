@@ -1,0 +1,104 @@
+/* =========================================================================
+   Charte GMC Assurances — composants réutilisables pour la zone centrale.
+   Le cadre (en-tête + pied de page) est géré par frame.html : ne pas le
+   recréer ici.
+   ========================================================================= */
+
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("fonts/Poppins-Medium.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("fonts/Poppins-SemiBold.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("fonts/Poppins-Bold.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("fonts/Poppins-ExtraBold.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 900; src: url("fonts/Poppins-Black.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 700; font-style: italic; src: url("fonts/Poppins-BoldItalic.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 800; font-style: italic; src: url("fonts/Poppins-ExtraBoldItalic.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 900; font-style: italic; src: url("fonts/Poppins-BlackItalic.ttf"); }
+
+:root {
+  /* Couleurs relevées sur les flyers originaux */
+  --marine: #0F2A5C;        /* bleu marine du bandeau */
+  --marine-fonce: #081B40;
+  --rouge: #E30613;         /* rouge GMC */
+  --rouge-fonce: #B00010;
+  --bleu-clair: #2EA3F2;    /* « SOJEBO ASSUR SARL » */
+  --jaune: #FFE14A;         /* mots mis en valeur dans l'encadré rouge */
+  --blanc: #FFFFFF;
+  --gris-texte: #1B2A45;
+  --ombre: 0 10px 26px rgba(8, 27, 64, .35);
+}
+
+/* ---------- Zone centrale ------------------------------------------------ */
+/* .milieu couvre toute la page (sous l'en-tête et le pied de page).
+   Le texte doit rester dans la zone sûre : top >= 190px, bottom <= 1200px. */
+.milieu { position: absolute; inset: 0; overflow: hidden; font-family: "Poppins", sans-serif; color: var(--gris-texte); }
+.photo-fond { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.voile-gauche { position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.86) 33%, rgba(255,255,255,0) 58%); }
+.voile-haut { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 30%); }
+.voile-bas { position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(8,27,64,.92) 0%, rgba(8,27,64,.55) 28%, rgba(8,27,64,0) 50%); }
+
+/* ---------- Titre bicolore (signature visuelle des flyers GMC) ----------- */
+.titre { font-weight: 900; font-style: italic; line-height: .98; letter-spacing: -1px; }
+.titre .l1 { color: var(--marine); display: block; }
+.titre .l2 { color: var(--rouge); display: block; }
+.titre .ex { color: var(--rouge); font-style: normal; }
+.titre.sur-sombre .l1 { color: var(--blanc); }
+.souligne { height: 14px; margin-top: 6px;
+  background: radial-gradient(ellipse at 50% 0%, var(--rouge) 0 46%, transparent 48%) top / 100% 28px no-repeat; }
+
+/* Ruban rouge incliné (ex. « Début du Mois de ») */
+.ruban { display: inline-block; background: linear-gradient(180deg, #FF2A2A, var(--rouge-fonce));
+  color: var(--blanc); font-weight: 800; font-style: italic; padding: 4px 22px; transform: skewX(-8deg) rotate(-2deg);
+  border-radius: 6px; box-shadow: var(--ombre); }
+
+/* ---------- Encadré rouge (message principal) ----------------------------- */
+.encadre-rouge { background: linear-gradient(160deg, #FF2B2B 0%, var(--rouge) 45%, var(--rouge-fonce) 100%);
+  color: var(--blanc); font-weight: 700; line-height: 1.22; border-radius: 22px; padding: 22px 26px;
+  box-shadow: var(--ombre); border: 3px solid rgba(255,255,255,.85); }
+.encadre-rouge em, .jaune { color: var(--jaune); font-style: italic; font-weight: 800; }
+
+/* Encadré marine (variante) */
+.encadre-marine { background: linear-gradient(160deg, #1A3D80, var(--marine) 55%, var(--marine-fonce));
+  color: var(--blanc); font-weight: 700; line-height: 1.22; border-radius: 22px; padding: 22px 26px;
+  box-shadow: var(--ombre); border: 3px solid rgba(255,255,255,.85); }
+.encadre-marine em { color: var(--bleu-clair); font-style: italic; }
+
+/* Paragraphe avec barre rouge à gauche */
+.barre { border-left: 9px solid var(--rouge); border-radius: 3px; padding-left: 16px;
+  font-weight: 700; color: var(--marine); line-height: 1.2; }
+.barre b { font-weight: 900; }
+
+/* ---------- Badge (bouclier + texte) -------------------------------------- */
+.badge { display: flex; align-items: center; gap: 16px; background: linear-gradient(160deg, #1A3D80, var(--marine));
+  border: 4px solid var(--rouge); outline: 3px solid var(--blanc); border-radius: 26px; padding: 14px 22px;
+  color: var(--blanc); font-weight: 800; text-transform: uppercase; line-height: 1.08; box-shadow: var(--ombre); }
+.badge svg { flex: none; }
+
+/* ---------- Pastilles (icône ronde + libellé) ----------------------------- */
+.pastilles { display: flex; justify-content: space-around; align-items: flex-start;
+  background: rgba(255,255,255,.97); border-radius: 30px; padding: 18px 14px; box-shadow: var(--ombre); }
+.pastille { flex: 1; text-align: center; padding: 0 8px; border-left: 3px solid var(--marine); }
+.pastille:first-child { border-left: 0; }
+.pastille .rond { width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #FF4A4A, var(--rouge) 55%, var(--rouge-fonce));
+  border: 4px solid var(--blanc); box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+.pastille:nth-child(even) .rond { background: radial-gradient(circle at 35% 30%, #2F5DB0, var(--marine) 60%, var(--marine-fonce)); }
+.pastille .nom { font-weight: 800; color: var(--marine-fonce); font-size: 26px; line-height: 1.05; }
+.pastille .detail { font-weight: 500; color: var(--gris-texte); font-size: 19px; line-height: 1.15; margin-top: 4px; }
+
+/* ---------- Bandeau slogan / appel à l'action ----------------------------- */
+.slogan { background: var(--blanc); border-radius: 26px; padding: 18px 26px 18px 22px; box-shadow: var(--ombre);
+  display: flex; gap: 16px; align-items: center; font-weight: 700; color: var(--marine-fonce); line-height: 1.2; }
+.slogan::before { content: ""; flex: none; width: 9px; align-self: stretch; background: var(--rouge); border-radius: 4px; }
+.slogan em { font-style: italic; color: var(--marine); }
+
+.cta { display: inline-block; background: linear-gradient(180deg, #FF2A2A, var(--rouge-fonce)); color: var(--blanc);
+  font-weight: 900; text-transform: uppercase; border-radius: 999px; padding: 14px 34px; border: 3px solid var(--blanc);
+  box-shadow: var(--ombre); }
+
+/* Liste à puces cochées */
+.coches { list-style: none; padding: 0; margin: 0; font-weight: 700; color: var(--marine-fonce); }
+.coches li { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; line-height: 1.2; }
+.coches li::before { content: "✓"; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--rouge);
+  color: var(--blanc); display: grid; place-items: center; font-weight: 900; font-size: 22px; }
