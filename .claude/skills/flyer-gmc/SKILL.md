@@ -1,6 +1,6 @@
 ---
 name: flyer-gmc
-description: Crée les flyers et visuels de GMC ASSURANCES S.A. / agent SOJEBO ASSUR SARL (Bureau de Souscription de Kondengui) à partir d'une simple idée, d'un contexte ou d'un message. L'en-tête et le pied de page officiels (logo, agent, bureau, WhatsApp, Facebook, TikTok) sont verrouillés ; le titre, les textes, la photo et la mise en page du centre sont créés pour chaque message, dans un style professionnel épuré. Utilise cette skill dès que l'utilisateur parle d'un flyer, d'une affiche, d'un visuel, d'une publication WhatsApp/Facebook/TikTok, de vœux (bonne semaine, bon mois, fêtes), d'une annonce, d'une promo ou d'une campagne pour GMC, SOJEBO ou le bureau de Kondengui, même s'il ne dit pas « flyer » (ex. « fais-moi le visuel pour la fête du travail »).
+description: Crée les flyers et visuels de GMC ASSURANCES S.A. / agent SOJEBO ASSUR SARL (Bureau de Souscription Kondengui) à partir d'une simple idée, d'un contexte ou d'un message. L'en-tête et le pied de page officiels (logo, agent, bureau, WhatsApp, Facebook, TikTok) sont verrouillés ; le titre, les textes, la photo et la mise en page du centre sont créés pour chaque message, dans un style professionnel épuré. Utilise cette skill dès que l'utilisateur parle d'un flyer, d'une affiche, d'un visuel, d'une publication WhatsApp/Facebook/TikTok, de vœux (bonne semaine, bon mois, fêtes), d'une annonce, d'une promo ou d'une campagne pour GMC, SOJEBO ou le bureau de Kondengui, même s'il ne dit pas « flyer » (ex. « fais-moi le visuel pour la fête du travail »).
 ---
 
 # Flyer GMC Assurances
@@ -13,7 +13,7 @@ Tu produis un flyer PNG prêt à publier, au format portrait 4:5.
 | Cadre | Option | Taille | Description |
 |---|---|---|---|
 | **Épuré** (par défaut) | `--cadre epure` | 1080×1350 | En-tête blanc (logo + agent + bureau), pied de page marine (WhatsApp, Facebook, TikTok), redessinés proprement en vectoriel. Zone centrale aérée. |
-| **Original** | `--cadre original` | 1121×1403 | En-tête et pied de page découpés pixel pour pixel dans `assets/reference-flyer-gmc.png`. Style chargé, avec dégradés et encadrés. |
+| **Original** | `--cadre original` | 1121×1403 | En-tête et pied de page découpés pixel pour pixel dans `assets/reference-flyer-gmc.png`. Style chargé, avec dégradés et encadrés. Attention : son en-tête porte encore l’ancienne mention « Bureau de Souscription de Kondengui », gravée dans l’image. |
 
 Utilise le cadre **épuré** sauf si l'utilisateur demande « le style d'origine » ou « comme l'ancien flyer ».
 
@@ -23,7 +23,7 @@ Ne les modifie pas, ne les recopie pas dans la zone centrale et ne les génère 
 C'est ce qui garantit une identité constante d'un flyer à l'autre.
 
 Ces informations ne doivent jamais varier : GMC ASSURANCES S.A., Agent général SOJEBO ASSUR SARL,
-Bureau de Souscription de Kondengui, Téléphone/WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A Agent général
+Bureau de Souscription Kondengui, Téléphone/WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A Agent général
 sojebo ASSUR SARL. Bureau de Souscription Kondengui » (nom exact de la page, à ne pas corriger), TikTok @manicperl.
 
 **Libre :** toute la zone centrale (titre, textes, photo, mise en page). Elle change à chaque flyer.
@@ -56,7 +56,7 @@ générer la photo.
 
 Règles d'écriture :
 - Français impeccable, accents compris (« Quelle que soit », pas « Quelque soit »). Ton chaleureux et sobre.
-- Noms exacts : « GMC ASSURANCES S.A. », « SOJEBO ASSUR SARL », « Bureau de Souscription de Kondengui ».
+- Noms exacts : « GMC ASSURANCES S.A. », « SOJEBO ASSUR SARL », « Bureau de Souscription Kondengui ».
 - Le téléphone, Facebook et TikTok sont déjà dans le pied de page : inutile de les répéter.
 
 ### 3. Obtenir la photo
