@@ -1,125 +1,116 @@
 ---
 name: flyer-gmc
-description: Crée les flyers et visuels de GMC ASSURANCES S.A. / agent SOJEBO ASSUR SARL (Bureau de Souscription de Kondengui) à partir d'une simple idée, d'un contexte ou d'un message. L'en-tête et le pied de page officiels sont conservés au pixel près ; le titre, les textes, la photo et la mise en page du centre sont créés pour chaque message. Utilise cette skill dès que l'utilisateur parle d'un flyer, d'une affiche, d'un visuel, d'une publication WhatsApp/Facebook/TikTok, de vœux (bonne semaine, bon mois, fêtes), d'une annonce, d'une promo ou d'une campagne pour GMC, SOJEBO ou le bureau de Kondengui, même s'il ne dit pas « flyer » (ex. « fais-moi le visuel pour la fête du travail »).
+description: Crée les flyers et visuels de GMC ASSURANCES S.A. / agent SOJEBO ASSUR SARL (Bureau de Souscription de Kondengui) à partir d'une simple idée, d'un contexte ou d'un message. L'en-tête et le pied de page officiels (logo, agent, bureau, WhatsApp, Facebook, TikTok) sont verrouillés ; le titre, les textes, la photo et la mise en page du centre sont créés pour chaque message, dans un style professionnel épuré. Utilise cette skill dès que l'utilisateur parle d'un flyer, d'une affiche, d'un visuel, d'une publication WhatsApp/Facebook/TikTok, de vœux (bonne semaine, bon mois, fêtes), d'une annonce, d'une promo ou d'une campagne pour GMC, SOJEBO ou le bureau de Kondengui, même s'il ne dit pas « flyer » (ex. « fais-moi le visuel pour la fête du travail »).
 ---
 
 # Flyer GMC Assurances
 
 L'utilisateur donne une idée (« bonne semaine », « offre moto », « fermeture le 25 décembre »…).
-Tu produis un flyer PNG 1121×1403 px (portrait 4:5) prêt à publier.
+Tu produis un flyer PNG prêt à publier, au format portrait 4:5.
 
-## Ce qui est verrouillé et ce qui est libre
+## Deux styles de cadre
 
-**Verrouillé :** l'en-tête (logo GMC + bandeau marine « GMC ASSURANCE S.A. / Agent SOJEBO ASSUR SARL /
-Bureau de Souscription de Kondengui ») et le pied de page (WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A Agent général sojebo ASSUR SARL. Bureau de Kondengui », TikTok @manicperl).
-Ce sont des images extraites du flyer de référence `assets/reference-flyer-gmc.png` (le seul modèle officiel ; `assets/header-banner.png`, `assets/header-logo.png`,
-`assets/footer.png`). `scripts/render.js` les superpose toujours par-dessus le reste.
-Ne les modifie pas, ne les redessine pas en HTML et ne les génère pas avec une IA d'images.
-C'est la garantie que l'identité de marque reste intacte d'un flyer à l'autre.
+| Cadre | Option | Taille | Description |
+|---|---|---|---|
+| **Épuré** (par défaut) | `--cadre epure` | 1080×1350 | En-tête blanc (logo + agent + bureau), pied de page marine (WhatsApp, Facebook, TikTok), redessinés proprement en vectoriel. Zone centrale aérée. |
+| **Original** | `--cadre original` | 1121×1403 | En-tête et pied de page découpés pixel pour pixel dans `assets/reference-flyer-gmc.png`. Style chargé, avec dégradés et encadrés. |
 
-**Libre :** toute la zone centrale (titre, messages, photo, badges, pastilles, fond, mise en page).
-Elle change à chaque flyer selon le message, mais respecte la charte ci-dessous pour que la série reste
-reconnaissable.
+Utilise le cadre **épuré** sauf si l'utilisateur demande « le style d'origine » ou « comme l'ancien flyer ».
+
+**Verrouillé dans les deux cas :** l'en-tête et le pied de page. Ils sont dans `assets/cadre-epure/` et
+`assets/*.png`, et `scripts/render.js` les ajoute toujours **par-dessus** la zone centrale.
+Ne les modifie pas, ne les recopie pas dans la zone centrale et ne les génère pas avec une IA d'images.
+C'est ce qui garantit une identité constante d'un flyer à l'autre.
+
+Ces informations ne doivent jamais varier : GMC ASSURANCES S.A., Agent général SOJEBO ASSUR SARL,
+Bureau de Souscription de Kondengui, Téléphone/WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A · SOJEBO
+ASSUR SARL », TikTok @manicperl.
+
+**Libre :** toute la zone centrale (titre, textes, photo, mise en page). Elle change à chaque flyer.
+
+## Principes de mise en page (style épuré)
+
+Pense comme un graphiste : un flyer qui se lit en 3 secondes sur un téléphone.
+1. **Un seul message.** Un titre court (2 à 4 mots, sur 2 lignes au maximum). Le mot-clé passe en rouge avec `<em>`.
+2. **Trois niveaux de texte, pas plus :** sur-titre (petites capitales rouges) → titre (très grand, marine) →
+   texte (1 à 2 phrases, 25 mots maximum). Un bouton ou une courte liste est possible, mais pas les deux.
+3. **Une seule photo**, grande, sans texte posé dessus. Le texte vit sur le blanc.
+4. **Du vide.** Les marges de 56 à 80 px et les espaces entre les blocs font le côté « professionnel ».
+   Si l'espace semble vide, agrandis le titre ou la photo plutôt que d'ajouter un bloc.
+5. **Couleurs :** blanc (dominant), marine `#0F2A5C` pour les textes, rouge `#E30613` pour un seul accent
+   (mot-clé, trait, bouton). Pas de dégradé, d'ombre portée lourde, de contour ou de clip-art.
+6. **Police :** Poppins (déjà chargée). Titre en ExtraBold droit, texte en Medium, jamais moins de 19 px.
 
 ## Déroulé
 
 ### 1. Comprendre la demande
-Repère l'objectif : vœux, annonce pratique, offre commerciale, sensibilisation (prudence routière…).
-Repère aussi la date ou l'occasion, le public visé et les informations factuelles (dates, horaires, conditions).
-S'il manque une information factuelle indispensable, pose une seule question courte.
-Ne jamais inventer de prix, de taux, de garanties ou de conditions d'assurance : un flyer d'assureur
-engage l'entreprise.
+Repère l'objectif (vœux, annonce pratique, offre, sensibilisation), la date ou l'occasion, le public visé
+et les informations factuelles. S'il manque une information indispensable, pose une seule question courte.
+N'invente jamais de prix, de taux, de garanties ou de conditions : un flyer d'assureur engage l'entreprise.
 
-### 2. Proposer les textes et la mise en page, puis attendre la validation
-Présente à l'utilisateur, en une fois :
-- le **titre** sur 2 lignes (ligne 1 en marine, ligne 2 en rouge, se termine souvent par « ! ») ;
-- le **message principal** (encadré rouge, 30 mots maximum) et les éléments secondaires
-  (phrase de signature, badge, pastilles, slogan ou appel à l'action) ;
-- le **modèle de mise en page** choisi (voir plus bas) et une phrase décrivant la photo prévue.
-
-Attends son accord ou ses corrections avant de générer la photo.
-**Pourquoi :** une photo IA coûte des crédits et du temps, alors qu'un texte se corrige en une seconde.
+### 2. Proposer, puis attendre la validation
+Présente en une fois : le sur-titre, le titre (avec le mot en rouge), le texte, le bouton ou la liste
+éventuels, le modèle choisi et une phrase décrivant la photo. Attends l'accord de l'utilisateur avant de
+générer la photo.
+**Pourquoi :** une photo IA coûte des crédits, alors qu'un texte se corrige gratuitement.
 
 Règles d'écriture :
-- Français impeccable, accents compris (« Quelle que soit », pas « Quelque soit »). Ton chaleureux et professionnel.
+- Français impeccable, accents compris (« Quelle que soit », pas « Quelque soit »). Ton chaleureux et sobre.
 - Noms exacts : « GMC ASSURANCES S.A. », « SOJEBO ASSUR SARL », « Bureau de Souscription de Kondengui ».
-- Court : le flyer se lit sur un téléphone, en 3 secondes. Une idée par bloc.
-- Les mots mis en valeur dans l'encadré rouge passent en jaune italique avec `<em>`
-  (par exemple les noms de fêtes ou des valeurs comme *sécurité* ou *sérénité*).
-- Le téléphone, la page Facebook et le TikTok sont déjà dans le pied de page : inutile de les répéter.
+- Le téléphone, Facebook et TikTok sont déjà dans le pied de page : inutile de les répéter.
 
 ### 3. Obtenir la photo
 - Si l'utilisateur fournit une photo, utilise-la.
-- Sinon, génère-la avec l'outil de génération d'images disponible dans la session
-  (connecteur d'images ou outil fourni par l'utilisateur). Une seule génération à la fois, sans relancer
-  automatiquement en cas d'échec : chaque génération est facturée.
-- Si aucun outil d'image n'est disponible, propose le **modèle C** (sans photo) ou demande une photo.
+- Sinon, génère-la avec l'outil de génération d'images disponible dans la session. Une seule génération à la
+  fois, sans relance automatique : chaque génération est facturée.
+- Sans outil d'image disponible, utilise le modèle **E3 typographique** ou demande une photo.
 
-Guide pour le prompt de la photo (à adapter au message) :
-- Photo réaliste, lumière naturelle, nette, style publicitaire professionnel.
-- Contexte camerounais (Yaoundé : rues, quartiers, végétation tropicale, véhicules courants) et personnes
-  d'Afrique centrale. Tenue professionnelle bleu marine pour un conseiller GMC si un personnage est présent.
-- Couleurs dominantes en accord avec la charte : bleu marine, rouge, blanc.
-- **Aucun texte, logo, plaque lisible ni filigrane dans l'image** : tous les textes sont ajoutés par le gabarit.
-- Cadrage selon le modèle : A → portrait vertical, sujet sur le **tiers droit**, moitié gauche dégagée
-  (ciel, flou) ; B → format paysage, sujet centré, espace en haut.
-- Pour une occasion (Noël, fête du Travail, rentrée, saison des pluies…), mets le contexte **dans la photo**
-  (décor, accessoires) plutôt que des clip-arts.
+Guide pour le prompt :
+- Photo réaliste de qualité publicitaire, lumière naturelle douce, arrière-plan simple et légèrement flou.
+- Contexte camerounais (Yaoundé) et personnes d'Afrique centrale. Un conseiller GMC porte une tenue bleu marine.
+- Tons en accord avec la charte (marine, rouge, blanc), sans couleurs criardes.
+- **Aucun texte, logo, plaque lisible ni filigrane** dans l'image.
+- Cadrage : E1 → **portrait vertical** (ratio 1:2, sujet centré, tête dans le tiers supérieur) ;
+  E2 → **paysage** (ratio 2:1, sujet centré).
+- Pour une occasion (Noël, fête du Travail, rentrée…), mets le contexte **dans la photo** par un décor discret.
 
 ### 4. Écrire la zone centrale
-Copie le modèle le plus proche depuis `assets/modeles/` vers un fichier de travail (par exemple `milieu.html`),
-puis adapte-le : textes, tailles, positions, icônes, couleurs de fond.
-Tu peux aussi créer une mise en page nouvelle si le message le justifie, avec les composants de
-`assets/gmc.css`.
+Copie le modèle le plus proche vers un fichier de travail (`milieu.html`), puis adapte-le.
 
-| Modèle | Usage idéal |
+| Modèle (`assets/modeles-epure/`) | Usage |
 |---|---|
-| `A-photo-heros.html` | Vœux, messages de marque : photo plein cadre, textes à gauche sur voile blanc |
-| `B-annonce-pastilles.html` | Offre, produit, campagne : titre, photo encadrée, 3 à 5 pastilles d'avantages |
-| `C-graphique.html` | Info pratique (horaires, fermeture, rappel) ou quand il n'y a pas de photo |
+| `E1-portrait.html` | Vœux, messages de marque : photo verticale à droite, texte à gauche |
+| `E2-photo-haut.html` | Offre, produit, campagne : grande photo en haut, texte centré + bouton |
+| `E3-typographique.html` | Info pratique (horaires, fermeture, documents) ou absence de photo |
 
-Contraintes techniques :
-- Le fragment est inséré dans un conteneur absolu de 1121×1403 px. Positionne les blocs en `position:absolute`.
-- **Zone sûre pour le texte : de y = 190 px à y = 1200 px.** Au-dessus, c'est l'en-tête ; en dessous, le pied
-  de page. Le fond et la photo peuvent, eux, couvrir toute la page : ils passent sous le cadre.
-- La photo s'insère avec `{{PHOTO}}` (remplacé par le script). Les icônes blanches disponibles sont dans
-  `assets/icones/` (`voiture`, `taxi`, `camion`, `moto`, `bus`, `bouclier`, `maison`, `sante`, `parapluie`,
-  `calendrier`, `telephone`, `cadeau`, `etoile`, `poignee-main`, `document`, `route`). Utilise-les via
-  `<img src="icones/NOM.svg">`.
+Les composants sont dans `assets/modeles-epure/style-epure.css` (garde la ligne `<link>` du modèle) :
+`.ep-surtitre`, `.ep-titre` (+ `<em>` en rouge), `.ep-trait`, `.ep-texte`, `.ep-signature`, `.ep-bouton`,
+`.ep-puces`, `.ep-photo`.
+
+Contraintes techniques (cadre épuré) :
+- Le fragment est inséré dans un conteneur absolu de 1080×1350 px. Positionne les blocs en `position:absolute`.
+- **L'en-tête occupe y = 0 à 170 et le pied de page y = 1170 à 1350.** Le texte reste entre y = 190 et y = 1150.
+  La photo peut aller de 170 à 1170.
+- La photo s'insère avec `{{PHOTO}}`.
+
+Pour le cadre **original** : modèles dans `assets/modeles/` (A, B, C), composants dans `assets/gmc.css`,
+icônes dans `assets/icones/`, zone de texte entre y = 190 et y = 1200 sur 1121×1403.
 
 ### 5. Générer et contrôler
 ```bash
 node <chemin-skill>/scripts/render.js --milieu milieu.html --photo photo.jpg --sortie flyer-gmc-AAAA-MM-JJ-sujet.png
 ```
-(`--photo` est inutile si le fragment n'utilise pas `{{PHOTO}}` ; `--jpg` produit un JPEG plus léger.)
+Options : `--cadre original` pour l'ancien style, `--jpg` pour un fichier plus léger. `--photo` est inutile si
+le fragment n'utilise pas `{{PHOTO}}`.
 
 - Code 0 : contrôles automatiques OK.
-- Code 2 : le script liste les problèmes (texte caché sous l'en-tête ou le pied, texte coupé, image manquante).
-  Corrige le fragment et relance.
-- Ensuite, **regarde toujours l'image produite**. Le script ne voit pas tout : vérifie la lisibilité du texte
-  sur la photo, l'absence de chevauchement entre les blocs, un visage non masqué par un encadré et l'équilibre
-  général. Si besoin, ajuste et relance.
+- Code 2 : le script liste les problèmes (texte sous l'en-tête ou le pied, texte coupé, image manquante).
+  Corrige et relance.
+- Ensuite, **regarde toujours l'image produite**. Vérifie l'équilibre des blancs, le cadrage de la photo
+  (visage non coupé), la lisibilité et l'absence de chevauchement. Ajuste et relance si besoin.
 
 Prérequis : Node.js et Playwright (`npm i playwright && npx playwright install chromium`).
 
 ### 6. Livrer
-Envoie le PNG à l'utilisateur avec une ligne de résumé (titre et modèle utilisé). Propose une variante si une
-alternative évidente existe, par exemple une autre photo ou l'autre modèle.
-
-## Charte graphique (zone centrale)
-
-Le flyer de référence (`assets/reference-flyer-gmc.png`) est la seule source d'inspiration : regarde-le pour le
-ton, la densité d'information et le style des blocs. Ne reprends pas sa zone centrale à l'identique ; elle doit
-changer selon le message.
-
-- **Couleurs :** marine `#0F2A5C`, rouge `#E30613`, blanc. Bleu clair `#2EA3F2` et jaune `#FFE14A` seulement
-  en accent. Évite toute autre couleur dominante : c'est ce qui rend la série reconnaissable.
-- **Police :** Poppins, déjà chargée par `gmc.css`. Titres en Black Italic, textes en Bold ou SemiBold,
-  jamais en dessous de 19 px.
-- **Titre signature :** classe `.titre` avec `.l1` (marine) et `.l2` (rouge), suivie de `.souligne`.
-  Sur fond sombre, ajoute `sur-sombre`.
-- **Composants** de `gmc.css` : `.encadre-rouge`, `.encadre-marine`, `.barre` (paragraphe avec barre rouge),
-  `.badge` (bouclier + texte), `.pastilles`/`.pastille`, `.slogan`, `.cta`, `.ruban`, `.coches`,
-  et les voiles `.voile-gauche`, `.voile-haut`, `.voile-bas` pour garder le texte lisible sur une photo.
-- Les coins sont arrondis, les ombres franches, et les bordures blanches entourent les blocs colorés,
-  comme sur les flyers d'origine.
+Envoie le PNG avec une ligne de résumé (titre et modèle). Propose une variante seulement si une alternative
+évidente existe, par exemple l'autre modèle ou un autre cadrage.

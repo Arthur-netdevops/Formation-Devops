@@ -1,0 +1,48 @@
+<!-- CADRE ÉPURÉ (1080×1350) — en-tête et pied de page verrouillés.
+     Mêmes informations que le flyer de référence, redessinées en vectoriel. -->
+<style>
+  .ep-entete{position:absolute;left:0;top:0;width:1080px;height:170px;background:#fff;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;padding:0 56px;box-sizing:border-box;
+    font-family:"Poppins",sans-serif;}
+  .ep-entete::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+    background:linear-gradient(90deg,#E30613 0 22%,#0F2A5C 22% 100%);}
+  .ep-entete img{height:108px;display:block;}
+  .ep-agent{text-align:right;line-height:1.15;}
+  .ep-agent .sur{font-weight:500;font-size:20px;color:#5B6B86;letter-spacing:.5px;}
+  .ep-agent .nom{font-weight:800;font-size:34px;color:#0F2A5C;letter-spacing:.3px;}
+  .ep-agent .nom span{color:#E30613;}
+  .ep-agent .bureau{font-weight:600;font-size:20px;color:#0F2A5C;}
+
+  .ep-pied{position:absolute;left:0;bottom:0;width:1080px;height:180px;background:#0F2A5C;z-index:100;
+    display:flex;align-items:center;padding:0 56px;box-sizing:border-box;gap:40px;font-family:"Poppins",sans-serif;color:#fff;}
+  .ep-pied::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#E30613;}
+  .ep-tel{display:flex;align-items:center;gap:20px;flex:none;}
+  .ep-tel .rond{width:74px;height:74px;border-radius:50%;background:#25D366;display:grid;place-items:center;}
+  .ep-tel .lib{font-weight:500;font-size:19px;opacity:.85;}
+  .ep-tel .num{font-weight:800;font-size:54px;line-height:1;letter-spacing:1px;}
+  .ep-sep{width:2px;align-self:stretch;margin:44px 0;background:rgba(255,255,255,.25);}
+  .ep-reseaux{display:flex;flex-direction:column;gap:14px;font-size:19px;font-weight:600;line-height:1.2;}
+  .ep-reseaux div{display:flex;align-items:center;gap:14px;white-space:nowrap;}
+  .ep-reseaux .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;}
+</style>
+
+<div class="ep-entete">
+  <img src="cadre-epure/logo-gmc.png" alt="GMC Assurances S.A.">
+  <div class="ep-agent">
+    <div class="sur">GMC ASSURANCE S.A. · Agent général</div>
+    <div class="nom">SOJEBO <span>ASSUR</span> SARL</div>
+    <div class="bureau">Bureau de Souscription de Kondengui</div>
+  </div>
+</div>
+
+<div class="ep-pied">
+  <div class="ep-tel">
+    <div class="rond"><img src="cadre-epure/whatsapp.svg" width="46"></div>
+    <div><div class="lib">Téléphone / WhatsApp</div><div class="num">695 40 82 24</div></div>
+  </div>
+  <div class="ep-sep"></div>
+  <div class="ep-reseaux">
+    <div><span class="ic" style="background:#1877F2"><img src="cadre-epure/facebook.svg" width="30"></span>GMC Assurance S.A · SOJEBO ASSUR SARL</div>
+    <div><span class="ic" style="background:#000"><img src="cadre-epure/tiktok.svg" width="26"></span>TikTok : @manicperl</div>
+  </div>
+</div>

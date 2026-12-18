@@ -4,7 +4,10 @@
  * pixel pour pixel du flyer original) + zone centrale libre (fragment HTML).
  *
  * Usage :
- *   node render.js --milieu milieu.html --sortie flyer.png [--photo photo.jpg] [--jpg]
+ *   node render.js --milieu milieu.html --sortie flyer.png [--photo photo.jpg] [--cadre epure|original] [--jpg]
+ *
+ * --cadre epure    (défaut) cadre redessiné en vectoriel, 1080×1350
+ * --cadre original en-tête et pied de page extraits pixel pour pixel du flyer de référence, 1121×1403
  *
  * Dans le fragment, {{PHOTO}} est remplacé par l'URL de la photo fournie.
  * Les classes de assets/gmc.css (charte GMC) sont disponibles.
@@ -26,11 +29,22 @@ const milieuPath = opt('milieu');
 const sortie = opt('sortie') || 'flyer-gmc.png';
 const photo = opt('photo');
 const enJpg = args.includes('--jpg');
+const cadre = opt('cadre') || 'epure';
+if (!['epure', 'original'].includes(cadre)) { console.error('--cadre doit valoir « epure » ou « original ».'); process.exit(1); }
 if (!milieuPath) { console.error('Usage : node render.js --milieu milieu.html --sortie flyer.png [--photo photo.jpg] [--jpg]'); process.exit(1); }
 
 const ASSETS = path.resolve(__dirname, '..', 'assets');
-const W = 1121, H = 1403;          // taille native des flyers originaux (ratio 4:5)
-const ZONE = { haut: 185, bas: 1205 }; // zone sûre pour le texte de la partie centrale
+// Dimensions et zone sûre (où le texte de la partie centrale doit rester) pour chaque cadre
+const CADRES = {
+  epure:    { W: 1080, H: 1350, ZONE: { haut: 190, bas: 1150 } },
+  original: { W: 1121, H: 1403, ZONE: { haut: 185, bas: 1205 } },
+};
+const { W, H, ZONE } = CADRES[cadre];
+const cadreHtml = cadre === 'epure'
+  ? fs.readFileSync(path.join(ASSETS, 'cadre-epure', 'cadre.html'), 'utf8')
+  : `<img class="cadre" id="banniere" src="header-banner.png">
+  <img class="cadre" id="logo" src="header-logo.png">
+  <img class="cadre" id="pied" src="footer.png">`;
 
 let milieu = fs.readFileSync(milieuPath, 'utf8');
 if (milieu.includes('{{PHOTO}}')) {
@@ -52,9 +66,7 @@ const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 </style></head><body>
 <div id="page">
   <div class="milieu">${milieu}</div>
-  <img class="cadre" id="banniere" src="header-banner.png">
-  <img class="cadre" id="logo" src="header-logo.png">
-  <img class="cadre" id="pied" src="footer.png">
+  ${cadreHtml}
 </div></body></html>`;
 
 (async () => {
@@ -70,8 +82,8 @@ const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
     for (const img of document.images) {
       if (!img.complete || img.naturalWidth === 0) out.push(`Image introuvable : ${img.getAttribute('src')}`);
     }
-    // Arrière-plans en url(...) : vérifier qu'ils se chargent
-    const logo = document.getElementById('logo').getBoundingClientRect();
+    const logoEl = document.getElementById('logo');
+    const logo = logoEl ? logoEl.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 };
     const walker = document.createTreeWalker(document.querySelector('.milieu'), NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
@@ -102,7 +114,7 @@ const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
   await browser.close();
   fs.unlinkSync(tmp);
 
-  console.log(`Flyer généré : ${path.resolve(sortie)} (${W}x${H})`);
+  console.log(`Flyer généré (cadre ${cadre}) : ${path.resolve(sortie)} (${W}x${H})`);
   if (alertes.length) {
     console.log('\nAVERTISSEMENTS à corriger :');
     for (const a of alertes) console.log(' - ' + a);
