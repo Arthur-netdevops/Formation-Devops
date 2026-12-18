@@ -11,8 +11,8 @@ Tu produis un flyer PNG 1121×1403 px (portrait 4:5) prêt à publier.
 ## Ce qui est verrouillé et ce qui est libre
 
 **Verrouillé :** l'en-tête (logo GMC + bandeau marine « GMC ASSURANCE S.A. / Agent SOJEBO ASSUR SARL /
-Bureau de Souscription de Kondengui ») et le pied de page (WhatsApp 695 40 82 24, TikTok @manicperl).
-Ce sont des images extraites du flyer original (`assets/header-banner.png`, `assets/header-logo.png`,
+Bureau de Souscription de Kondengui ») et le pied de page (WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A Agent général sojebo ASSUR SARL. Bureau de Kondengui », TikTok @manicperl).
+Ce sont des images extraites du flyer de référence `assets/reference-flyer-gmc.png` (le seul modèle officiel ; `assets/header-banner.png`, `assets/header-logo.png`,
 `assets/footer.png`). `scripts/render.js` les superpose toujours par-dessus le reste.
 Ne les modifie pas, ne les redessine pas en HTML et ne les génère pas avec une IA d'images.
 C'est la garantie que l'identité de marque reste intacte d'un flyer à l'autre.
@@ -46,7 +46,7 @@ Règles d'écriture :
 - Court : le flyer se lit sur un téléphone, en 3 secondes. Une idée par bloc.
 - Les mots mis en valeur dans l'encadré rouge passent en jaune italique avec `<em>`
   (par exemple les noms de fêtes ou des valeurs comme *sécurité* ou *sérénité*).
-- Le téléphone et le TikTok sont déjà dans le pied de page : inutile de les répéter.
+- Le téléphone, la page Facebook et le TikTok sont déjà dans le pied de page : inutile de les répéter.
 
 ### 3. Obtenir la photo
 - Si l'utilisateur fournit une photo, utilise-la.
@@ -107,6 +107,10 @@ Envoie le PNG à l'utilisateur avec une ligne de résumé (titre et modèle util
 alternative évidente existe, par exemple une autre photo ou l'autre modèle.
 
 ## Charte graphique (zone centrale)
+
+Le flyer de référence (`assets/reference-flyer-gmc.png`) est la seule source d'inspiration : regarde-le pour le
+ton, la densité d'information et le style des blocs. Ne reprends pas sa zone centrale à l'identique ; elle doit
+changer selon le message.
 
 - **Couleurs :** marine `#0F2A5C`, rouge `#E30613`, blanc. Bleu clair `#2EA3F2` et jaune `#FFE14A` seulement
   en accent. Évite toute autre couleur dominante : c'est ce qui rend la série reconnaissable.
