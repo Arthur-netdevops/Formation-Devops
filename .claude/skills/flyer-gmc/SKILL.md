@@ -23,8 +23,8 @@ Ne les modifie pas, ne les recopie pas dans la zone centrale et ne les génère 
 C'est ce qui garantit une identité constante d'un flyer à l'autre.
 
 Ces informations ne doivent jamais varier : GMC ASSURANCES S.A., Agent général SOJEBO ASSUR SARL,
-Bureau de Souscription de Kondengui, Téléphone/WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A · SOJEBO
-ASSUR SARL », TikTok @manicperl.
+Bureau de Souscription de Kondengui, Téléphone/WhatsApp 695 40 82 24, Facebook « GMC Assurance S.A Agent général
+sojebo ASSUR SARL. Bureau de Kondengui » (nom exact de la page, à ne pas corriger), TikTok @manicperl.
 
 **Libre :** toute la zone centrale (titre, textes, photo, mise en page). Elle change à chaque flyer.
 
